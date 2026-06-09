@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Juego</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      color: white;
+      z-index: 10;
+    }
+
+    .screen h1 { font-size: 2.5rem; }
+    .screen h2 { font-size: 1.8rem; }
+    .screen p  { font-size: 1.1rem; opacity: 0.8; }
+
+    .screen button {
+      padding: 12px 28px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .screen button:hover { background: #388E3C; }
+
+    #playerCount {
+      font-size: 1.1rem;
+      color: #81C784;
+      letter-spacing: 1px;
+    }
+
+    #playerDots {
+      display: flex;
+      gap: 10px;
+    }
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      transition: opacity 0.3s, transform 0.2s;
+    }
+    .dot.active { transform: scale(1.2); }
+
+    #game { display: none; }
+
+    /* ── HUD jugadores ── */
+    #hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-player {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 20px;
+      padding: 4px 12px 4px 8px;
+      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      transition: opacity 0.3s;
+    }
+
+    .hud-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hud-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .hud-key {
+      font-size: 14px;
+      margin-left: 2px;
+      /* oculto por defecto, visible cuando tiene la llave */
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .hud-key.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 🟣 START -->
+  <div id="startScreen" class="screen" style="background:#1a1a2e;">
+    <h1>🎮 Mi Juego</h1>
+    <div id="playerDots">
+      <div class="dot" id="dot1" style="background:#E53935; opacity:0.2"></div>
+      <div class="dot" id="dot2" style="background:#1E88E5; opacity:0.2"></div>
+      <div class="dot" id="dot3" style="background:#43A047; opacity:0.2"></div>
+      <div class="dot" id="dot4" style="background:#FB8C00; opacity:0.2"></div>
+    </div>
+    <p id="playerCount">0 jugadores conectados</p>
+    <button id="startBtn">Empezar</button>
+  </div>
+
+  <!-- 🎮 CANVAS DEL JUEGO -->
+  <div id="game"></div>
+
+  <!-- HUD: se llena desde main.js -->
+  <div id="hud"></div>
+
+  <!-- 🟢 WIN NIVEL 1 -->
+  <div id="winScreen" class="screen" style="display:none; background:#87CEEB;">
+    <h1>🎉 ¡Felicidades!</h1>
+    <p>Completaste el Nivel 1</p>
+    <button onclick="goToLevel2()">Ir al Nivel 2</button>
+  </div>
+
+  <!-- 🏆 WIN NIVEL 2 -->
+  <div id="winScreenLevel2" class="screen" style="display:none; background:#1a1a2e;">
+    <h1>🏆 ¡Juego completado!</h1>
+    <p>Terminaste todos los niveles</p>
+    <button onclick="reiniciarJuego()">Volver al inicio</button>
+  </div>
+
+<!-- 1. Matter.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<!-- 2. Socket.io -->
+<script src="http://10.56.5.89:3001/socket.io/socket.io.js"></script>
+<!-- 3. Red -->
+<script src="network.js"></script>
+<!-- 4. Juego -->
+<script src="main.js"></script>
+
+<script>
+  window.network.onPlayersChanged = function(count) {
+    const label = document.getElementById('playerCount');
+    if (label) {
+      label.textContent = count + ' jugador' + (count !== 1 ? 'es' : '') + ' conectado' + (count !== 1 ? 's' : '');
+    }
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      if (dot) {
+        dot.style.opacity = i <= count ? '1' : '0.2';
+        dot.classList.toggle('active', i <= count);
+      }
+    }
+  };
+</script>
+</body>
+</html>
