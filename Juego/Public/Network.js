@@ -16,7 +16,7 @@ class GameNetwork {
   }
 
   connect() {
-    this.socket = io(this.serverUrl, {
+    this.socket = io({
       transports: ['websocket'],
       reconnection: true,
     });
@@ -130,5 +130,5 @@ class GameNetwork {
   }
 }
 
-window.network = new GameNetwork('http://10.56.5.89:3001');
+window.network = new GameNetwork();
 window.network.connect();
